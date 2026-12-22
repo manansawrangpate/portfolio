@@ -52,8 +52,9 @@ export const EXPERIENCE: Role[] = [
       'Built an ESP32 PLC hardware-in-the-loop rig with 5 scripted tests that check unmodified production firmware for message content, order and timing.',
       'Redesigned and installed a 3D-printed SolidWorks adapter for an industrial robot arm, cutting block volume 82% to fit a confined cell.',
       'Developed barcode logging software in C# and C++, scaling a proof of concept from 1 to 20 scanners.',
+      'Developed Grafana maintenance downtime dashboards for 3 production machines.',
     ],
-    tech: ['Arduino Opta', 'ESP32 PLC', 'C++', 'C#', 'MQTT', 'Ethernet', 'Solid-state relays', 'Schematics', 'Hardware-in-the-loop', 'SolidWorks'],
+    tech: ['Arduino Opta', 'ESP32 PLC', 'C++', 'C#', 'MQTT', 'Ethernet', 'Solid-state relays', 'Schematics', 'Hardware-in-the-loop', 'SolidWorks', 'Grafana'],
   },
   {
     company: 'Hedgehog Technologies',
