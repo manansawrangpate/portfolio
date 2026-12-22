@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" font-family="ui-monospace, Menlo, Consolas, monospace">
+  <defs>
+    <pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.05"/>
+    </pattern>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#4fc3f7"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="750" fill="#1b1c22"/>
+  <rect width="1200" height="750" fill="url(#g)"/>
+  <text x="60" y="80" fill="#4fc3f7" font-size="22" letter-spacing="4">SIGNAL PATH · READ-ONLY MONITOR</text>
+  <g font-size="22" fill="#d4d4d4" text-anchor="middle">
+    <rect x="60" y="250" width="220" height="250" rx="14" fill="#25262f" stroke="#3a3b48" stroke-width="2"/>
+    <text x="170" y="300" fill="#ffffff" font-size="26">CNC machine</text>
+    <text x="170" y="360" fill="#9a9aa6">3 machine</text>
+    <text x="170" y="400" fill="#9a9aa6">signals</text>
+    <text x="170" y="440" fill="#9a9aa6">read-only</text>
+
+    <rect x="350" y="250" width="200" height="250" rx="14" fill="#25262f" stroke="#3a3b48" stroke-width="2"/>
+    <text x="450" y="320" fill="#ffffff" font-size="26">Solid-state</text>
+    <text x="450" y="355" fill="#ffffff" font-size="26">relays</text>
+    <text x="450" y="420" fill="#9a9aa6">isolated</text>
+    <text x="450" y="455" fill="#9a9aa6">separate 0 V</text>
+
+    <rect x="620" y="250" width="220" height="250" rx="14" fill="#25262f" stroke="#4fc3f7" stroke-width="2"/>
+    <text x="730" y="320" fill="#ffffff" font-size="26">Arduino Opta</text>
+    <text x="730" y="385" fill="#9a9aa6">C++ state</text>
+    <text x="730" y="420" fill="#9a9aa6">machine +</text>
+    <text x="730" y="455" fill="#9a9aa6">part counter</text>
+
+    <rect x="910" y="250" width="230" height="250" rx="14" fill="#25262f" stroke="#3a3b48" stroke-width="2"/>
+    <text x="1025" y="320" fill="#ffffff" font-size="26">MQTT over</text>
+    <text x="1025" y="355" fill="#ffffff" font-size="26">Ethernet</text>
+    <text x="1025" y="420" fill="#9a9aa6">state, counts,</text>
+    <text x="1025" y="455" fill="#9a9aa6">OEE dashboards</text>
+  </g>
+  <g stroke="#4fc3f7" stroke-width="3" fill="none" marker-end="url(#a)">
+    <path d="M282 375H346"/>
+    <path d="M552 375H616"/>
+    <path d="M842 375H906"/>
+  </g>
+  <rect x="620" y="580" width="220" height="100" rx="14" fill="#25262f" stroke="#3a3b48" stroke-width="2" stroke-dasharray="8 6"/>
+  <g font-size="20" fill="#9a9aa6" text-anchor="middle">
+    <text x="730" y="622" fill="#ffffff">ESP32 HIL rig</text>
+    <text x="730" y="655">plays the machine</text>
+  </g>
+  <path d="M730 578V506" stroke="#4fc3f7" stroke-width="3" stroke-dasharray="6 6" marker-end="url(#a)"/>
+  <text x="60" y="700" fill="#6e6e7a" font-size="18">Illustrative diagram, not an internal schematic</text>
+</svg>
