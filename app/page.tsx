@@ -6,12 +6,14 @@ import Contact from '@/components/Contact';
 
 export default function Home() {
   return (
-    <main className="relative">
+    <>
       <Navbar />
-      <Hero />
-      <Projects />
-      <Experience />
-      <Contact />
-    </main>
+      <main id="main" className="relative">
+        <Hero />
+        <Projects />
+        <Experience />
+        <Contact />
+      </main>
+    </>
   );
 }

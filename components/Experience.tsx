@@ -1,63 +1,28 @@
 'use client';
 
 import { useReveal } from '@/lib/hooks';
+import { EXPERIENCE, type Role } from '@/content/experience';
 
-interface Entry {
-  company: string;
-  url: string;
-  logo: string;
-  nameColor: string;
-  team: string;
-  role: string;
-  date: string;
-  duration: string;
-  location?: string;
-  current?: boolean;
-  summary: string;
+function Logo({ role }: { role: Role }) {
+  const box = (
+    <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface transition-colors hover:border-accent">
+      {role.logo ? (
+        <img src={role.logo} alt="" className="h-8 w-8 object-contain" loading="lazy" />
+      ) : (
+        <span className="font-mono text-sm font-semibold text-muted" aria-hidden="true">
+          {role.company.slice(0, 2)}
+        </span>
+      )}
+    </div>
+  );
+  return role.url ? (
+    <a href={role.url} target="_blank" rel="noopener noreferrer" aria-label={`${role.company} website`}>
+      {box}
+    </a>
+  ) : (
+    box
+  );
 }
-
-const ENTRIES: Entry[] = [
-  {
-    company: 'Hedgehog Technologies Inc.',
-    url: 'https://hedgehogtech.com/',
-    logo: 'https://www.google.com/s2/favicons?domain=hedgehogtech.com&sz=64',
-    nameColor: '#569cd6',
-    team: 'Motor Control R&D Team',
-    role: 'Embedded Software Engineering Intern',
-    date: 'May 2026 – Present',
-    duration: '2 mo',
-    location: 'Burnaby, BC',
-    current: true,
-    summary:
-      "Building bare-metal embedded C firmware for motor controller boards, including hardware bring-up and debugging across board revisions, SMD soldering, and developing test software to validate new hardware.",
-  },
-  {
-    company: 'York Region',
-    url: 'https://www.york.ca/',
-    logo: 'https://www.google.com/s2/favicons?domain=york.ca&sz=64',
-    nameColor: '#4fc3f7',
-    team: 'Process Optimization and Analytics Team',
-    role: 'Process Engineering Intern',
-    date: 'May 2025 – April 2026',
-    duration: '11 mo',
-    location: 'Newmarket, ON',
-    summary:
-      "Built an ML-based log classifier to automate operator report triage, cutting manual review time. Developed geometric volume models for a new tank installation and analyzed operational datasets to inform EQ tank design.",
-  },
-  {
-    company: 'Workplace Safety and Insurance Board',
-    url: 'https://www.wsib.ca/en',
-    logo: 'https://www.google.com/s2/favicons?domain=wsib.ca&sz=64',
-    nameColor: '#4ec9b0',
-    team: 'Customer Care Team',
-    role: 'Customer Service Representative',
-    date: 'May 2024 – August 2024',
-    duration: '4 mo',
-    location: 'Toronto, ON',
-    summary:
-      "Handled inbound inquiries from injured workers and employers on payment, healthcare, and policy matters, ensuring a high-quality experience. Responded to escalations, crisis situations, and security concerns with empathy and professionalism, achieving a 90%+ resolution rate.",
-  },
-];
 
 export default function Experience() {
   const ref = useReveal<HTMLElement>();
@@ -66,69 +31,74 @@ export default function Experience() {
     <section
       id="experience"
       ref={ref}
+      aria-labelledby="experience-heading"
       className="reveal mx-auto max-w-6xl px-6 py-20"
     >
-      <h2 className="mb-12 font-display text-3xl font-semibold text-white">
-        Professional Experience
+      <p className="eyebrow">Experience</p>
+      <h2 id="experience-heading" className="mb-12 mt-2 font-display text-3xl font-semibold text-text">
+        Where I&apos;ve worked
       </h2>
 
-      <div className="relative ml-6 border-l border-border">
-        {ENTRIES.map((entry, i) => (
-          <div key={entry.company + entry.date} className={`flex items-start gap-5 ${i < ENTRIES.length - 1 ? 'mb-14' : ''}`}>
-            {/* Logo — centered on the timeline line */}
+      <ol className="relative ml-6 border-l border-border">
+        {EXPERIENCE.map((role, i) => (
+          <li
+            key={role.company + role.date}
+            className={`flex items-start gap-5 ${i < EXPERIENCE.length - 1 ? 'mb-14' : ''}`}
+          >
             <div className="-ml-6 shrink-0">
-              <a
-                href={entry.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${entry.company} website`}
-              >
-                <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-lg border border-border bg-bg transition-colors hover:border-green">
-                  <img
-                    src={entry.logo}
-                    alt={`${entry.company} logo`}
-                    className="h-8 w-8 object-contain"
-                  />
+              <Logo role={role} />
+            </div>
+
+            <article className="min-w-0 flex-1 pt-1">
+              <header>
+                <div className="mb-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                  <h3 className="text-lg font-semibold text-text">{role.company}</h3>
+                  {role.current && (
+                    <span className="rounded-full border border-accent px-2 py-0.5 text-[11px] font-medium text-accent">
+                      Current
+                    </span>
+                  )}
+                  {role.upcoming && (
+                    <span className="rounded-full border border-accent px-2 py-0.5 text-[11px] font-medium text-accent">
+                      Incoming
+                    </span>
+                  )}
+                  {role.team && <span className="text-xs text-muted">{role.team}</span>}
                 </div>
-              </a>
-            </div>
-
-            {/* Content */}
-            <div className="flex-1 pt-1">
-              {/* Company + team */}
-              <div className="mb-1 flex flex-wrap items-baseline gap-x-2">
-                <a
-                  href={entry.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-lg font-semibold text-text transition-opacity hover:opacity-80"
-                >
-                  {entry.company}
-                </a>
-                {entry.current && (
-                  <span className="rounded-full bg-green/10 px-2 py-0.5 text-[11px] font-medium text-green">
-                    Current
+                <div className="mb-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  <span className="font-mono text-sm" style={{ color: role.accent }}>
+                    {role.role}
                   </span>
-                )}
-                <span className="text-xs text-muted">{entry.team}</span>
-              </div>
+                  <span className="text-[13px] text-muted">
+                    {role.date} · {role.duration}
+                    {role.location ? ` · ${role.location}` : ''}
+                  </span>
+                </div>
+              </header>
 
-              {/* Role · date · duration */}
-              <div className="mb-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span className="font-mono text-sm" style={{ color: entry.nameColor }}>{entry.role}</span>
-                <span className="text-[13px] text-muted">
-                  · {entry.date}{entry.location ? ` · ${entry.location}` : ''} · ({entry.duration})
-                </span>
-              </div>
+              <p className="max-w-3xl text-base leading-7 text-body">{role.summary}</p>
 
-              {/* Narrative */}
-              <p className="max-w-2xl text-base leading-7 text-muted">
-                {entry.summary}
-              </p>
-            </div>
-          </div>
+              {role.highlights && role.highlights.length > 0 && (
+                <ul className="mt-3 max-w-3xl list-disc space-y-1.5 pl-5 text-[15px] leading-6 text-body marker:text-muted">
+                  {role.highlights.map((h) => (
+                    <li key={h}>{h}</li>
+                  ))}
+                </ul>
+              )}
+
+              {role.tech && role.tech.length > 0 && (
+                <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Technologies">
+                  {role.tech.map((t) => (
+                    <li key={t} className="badge">
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </article>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   );
 }

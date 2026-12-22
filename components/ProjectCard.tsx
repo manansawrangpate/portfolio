@@ -1,32 +1,39 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
-
-function imgSrc(src: string): string {
-  return src.startsWith('http') ? src : `${BASE}/${src}`;
-}
+import { useEffect, useState } from 'react';
+import type { Project, ProjectImage } from '@/content/projects';
+import { asset } from '@/content/site';
+import { usePrefersReducedMotion } from '@/lib/hooks';
+import { GithubIcon, ReportIcon } from './Icons';
 
 function CardPhotoSlider({ images }: { images: ProjectImage[] }) {
   const [idx, setIdx] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
 
+  // Auto-advance, but not for reduced-motion users or while hovered.
   useEffect(() => {
-    if (images.length <= 1) return;
-    const t = setInterval(() => setIdx(i => (i + 1) % images.length), 3500);
+    if (images.length <= 1 || reducedMotion || hovered) return;
+    const t = setInterval(() => setIdx((i) => (i + 1) % images.length), 4000);
     return () => clearInterval(t);
-  }, [images.length]);
+  }, [images.length, reducedMotion, hovered]);
 
   if (!images.length) return null;
 
   return (
-    <div className="relative mb-4 h-44 w-full overflow-hidden rounded-lg bg-bg">
+    <div
+      className="relative mb-4 aspect-[16/10] w-full overflow-hidden rounded-lg bg-bg"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
       {images.map((img, i) => (
         <img
           key={img.src}
-          src={imgSrc(img.src)}
-          alt={img.caption ?? ''}
+          src={asset(img.src)}
+          alt={i === idx ? img.caption ?? '' : ''}
+          aria-hidden={i !== idx}
           loading="lazy"
+          decoding="async"
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
             i === idx ? 'opacity-100' : 'opacity-0'
           }`}
@@ -37,10 +44,12 @@ function CardPhotoSlider({ images }: { images: ProjectImage[] }) {
           {images.map((_, i) => (
             <button
               key={i}
+              type="button"
               onClick={() => setIdx(i)}
-              aria-label={`Photo ${i + 1}`}
-              className={`h-1 rounded-full transition-all duration-300 ${
-                i === idx ? 'w-4 bg-white' : 'w-1.5 bg-white/40'
+              aria-label={`Show photo ${i + 1} of ${images.length}`}
+              aria-pressed={i === idx}
+              className={`h-1.5 rounded-full transition-all duration-300 ${
+                i === idx ? 'w-4 bg-white' : 'w-1.5 bg-white/50'
               }`}
             />
           ))}
@@ -48,46 +57,6 @@ function CardPhotoSlider({ images }: { images: ProjectImage[] }) {
       )}
     </div>
   );
-}
-
-function GithubIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M12 .5C5.37.5 0 5.78 0 12.29c0 5.21 3.44 9.63 8.21 11.19.6.11.82-.25.82-.56 0-.28-.01-1.02-.02-2-3.34.71-4.04-1.58-4.04-1.58-.55-1.37-1.34-1.74-1.34-1.74-1.09-.73.08-.72.08-.72 1.2.08 1.84 1.21 1.84 1.21 1.07 1.8 2.81 1.28 3.5.98.11-.76.42-1.28.76-1.58-2.67-.3-5.47-1.31-5.47-5.83 0-1.29.47-2.34 1.24-3.17-.12-.3-.54-1.52.12-3.17 0 0 1.01-.32 3.3 1.21a11.6 11.6 0 0 1 3-.4c1.02 0 2.05.13 3 .4 2.29-1.53 3.3-1.21 3.3-1.21.66 1.65.24 2.87.12 3.17.77.83 1.24 1.88 1.24 3.17 0 4.53-2.81 5.53-5.49 5.82.43.36.81 1.08.81 2.18 0 1.58-.01 2.85-.01 3.24 0 .31.22.68.83.56A12.02 12.02 0 0 0 24 12.29C24 5.78 18.63.5 12 .5Z" />
-    </svg>
-  );
-}
-
-function ReportIcon() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-      <polyline points="14 2 14 8 20 8" />
-      <line x1="16" y1="13" x2="8" y2="13" />
-      <line x1="16" y1="17" x2="8" y2="17" />
-      <polyline points="10 9 9 9 8 9" />
-    </svg>
-  );
-}
-
-export interface ProjectImage {
-  src: string;
-  caption?: string;
-}
-
-export interface ProjectDetails {
-  overview: string;
-  images: ProjectImage[];
-  links: { label: string; href: string }[];
-}
-
-export interface Project {
-  title: string;
-  tools: string[];
-  description: string;
-  github?: string;
-  report?: string;
-  details: ProjectDetails;
 }
 
 export default function ProjectCard({
@@ -98,23 +67,24 @@ export default function ProjectCard({
   onOpenDetails: () => void;
 }) {
   return (
-    <article className="group flex h-full flex-col rounded-card border border-border bg-surface p-5 transition-all duration-300 hover:-translate-y-1">
-      {/* Photo slider */}
+    <article id={project.slug} className="group flex h-full scroll-mt-24 flex-col rounded-card border border-border bg-surface p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#3a4356]">
       <CardPhotoSlider images={project.details.images} />
 
-      {/* Title row */}
-      <div className="mb-2 flex items-start justify-between gap-3">
-        <h3 className="font-display text-xl font-semibold text-white leading-snug">
-          {project.title}
-        </h3>
-        <div className="flex shrink-0 items-center gap-2">
+      <p className="font-mono text-xs text-muted">
+        {project.context}
+        {project.date && ` · ${project.date}`}
+      </p>
+
+      <div className="mb-2 mt-1 flex items-start justify-between gap-3">
+        <h3 className="font-display text-xl font-semibold leading-snug text-text">{project.title}</h3>
+        <div className="flex shrink-0 items-center gap-3 pt-1">
           {project.report && (
             <a
               href={project.report}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${project.title} final report`}
-              className="text-muted transition-colors hover:text-green"
+              aria-label={`${project.title}: final report`}
+              className="text-muted transition-colors hover:text-accent"
             >
               <ReportIcon />
             </a>
@@ -125,36 +95,44 @@ export default function ProjectCard({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${project.title} on GitHub`}
-              className="text-muted transition-colors hover:text-green"
+              className="text-muted transition-colors hover:text-accent"
             >
-              <GithubIcon />
+              <GithubIcon size={16} />
             </a>
           )}
         </div>
       </div>
 
-      {/* Description */}
-      <p className="mt-2 flex-1 text-base leading-6 text-[#a0a0a0]">
-        {project.description}
-      </p>
-
-      {/* Tools — auto-scrolling marquee */}
-      <div className="mt-4 overflow-hidden">
-        <div className="marquee-track gap-1.5">
-          {[...project.tools, ...project.tools].map((tool, i) => (
-            <span key={i} className="badge shrink-0 mr-1.5">
-              {tool}
-            </span>
+      {project.results && project.results.length > 0 && (
+        <dl className={`my-3 grid ${project.results.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-2 rounded-lg border border-border bg-surface-2 p-3`}>
+          {project.results.map((r) => (
+            <div key={r.label} className="min-w-0">
+              <dt className="sr-only">{r.label}</dt>
+              <dd className="font-mono text-lg font-semibold leading-tight text-accent">{r.value}</dd>
+              <dd className="mt-0.5 text-[12px] leading-4 text-muted">{r.label}</dd>
+            </div>
           ))}
-        </div>
-      </div>
+        </dl>
+      )}
 
-      {/* View Details */}
+      <p className="mt-1 flex-1 text-[15px] leading-6 text-body">{project.description}</p>
+
+      {/* Tools wrap instead of scrolling, so every one is readable at a glance */}
+      <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Tools used">
+        {project.tools.map((tool) => (
+          <li key={tool} className="badge">
+            {tool}
+          </li>
+        ))}
+      </ul>
+
       <button
+        type="button"
         onClick={onOpenDetails}
-        className="mt-4 self-start font-mono text-sm text-text transition-colors hover:text-green"
+        aria-haspopup="dialog"
+        className="mt-5 self-start rounded-badge border border-border px-3 py-1.5 font-mono text-sm text-text transition-colors hover:border-accent hover:text-accent"
       >
-        + View Details
+        Read the full write-up →
       </button>
     </article>
   );

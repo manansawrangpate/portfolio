@@ -1,12 +1,13 @@
-type DotColor = 'green' | 'blue' | 'white' | 'purple' | 'yellow' | 'pink';
+type DotColor = 'accent' | 'blue' | 'white' | 'purple' | 'yellow' | 'pink' | 'teal';
 
 const DOT_CLASS: Record<DotColor, string> = {
-  green: 'bg-green',
+  accent: 'bg-accent',
   blue: 'bg-blue',
   white: 'bg-text',
   purple: 'bg-purple',
   yellow: 'bg-yellow',
   pink: 'bg-pink',
+  teal: 'bg-teal',
 };
 
 export default function SkillGroup({
@@ -20,22 +21,17 @@ export default function SkillGroup({
 }) {
   return (
     <div>
-      <div className="mb-3 flex items-center gap-2">
-        <span
-          className={`inline-block h-2 w-2 rounded-full ${DOT_CLASS[dot]}`}
-          aria-hidden="true"
-        />
-        <span className="font-mono text-xs uppercase tracking-wider text-muted">
-          {label}
-        </span>
-      </div>
-      <div className="flex flex-wrap gap-2">
+      <h4 className="mb-3 flex items-center gap-2 font-mono text-xs font-normal uppercase tracking-wider text-muted">
+        <span className={`inline-block h-2 w-2 rounded-full ${DOT_CLASS[dot]}`} aria-hidden="true" />
+        {label}
+      </h4>
+      <ul className="flex flex-wrap gap-2">
         {skills.map((skill) => (
-          <span key={skill} className="badge">
+          <li key={skill} className="badge">
             {skill}
-          </span>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }

@@ -2,25 +2,26 @@
 
 import { useState, useEffect } from 'react';
 import SkillGroup from './SkillGroup';
-import { useReveal } from '@/lib/hooks';
-
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+import { useReveal, usePrefersReducedMotion } from '@/lib/hooks';
+import { SITE, asset } from '@/content/site';
 
 const PHOTOS = [
-  { src: `${BASE}/Biking.jpeg`, alt: 'Biking in the Rockies' },
-  { src: `${BASE}/bigchair.jpeg`, alt: 'Travelling' },
-  { src: `${BASE}/StarWars.jpg`, alt: 'At a Star Wars exhibit' },
+  { src: asset('about-biking.jpg'), alt: 'Manan biking in the Rockies' },
+  { src: asset('about-travel.jpg'), alt: 'Manan travelling' },
+  { src: asset('about-star-wars.jpg'), alt: 'Manan at a Star Wars exhibit' },
 ];
 
 function PhotoShuffle() {
   const [idx, setIdx] = useState(0);
+  const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
+    if (reducedMotion) return;
     const timer = setInterval(() => {
       setIdx(i => (i + 1) % PHOTOS.length);
-    }, 3500);
+    }, 4000);
     return () => clearInterval(timer);
-  }, []);
+  }, [reducedMotion]);
 
   return (
     <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-surface">
@@ -28,7 +29,8 @@ function PhotoShuffle() {
         <img
           key={photo.src}
           src={photo.src}
-          alt={photo.alt}
+          alt={i === idx ? photo.alt : ''}
+          aria-hidden={i !== idx}
           loading="lazy"
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
             i === idx ? 'opacity-100' : 'opacity-0'
@@ -40,8 +42,10 @@ function PhotoShuffle() {
         {PHOTOS.map((_, i) => (
           <button
             key={i}
+            type="button"
             onClick={() => setIdx(i)}
-            aria-label={`Photo ${i + 1}`}
+            aria-label={`Show photo ${i + 1} of ${PHOTOS.length}`}
+            aria-pressed={i === idx}
             className={`h-1.5 rounded-full transition-all duration-300 ${
               i === idx ? 'w-4 bg-white' : 'w-1.5 bg-white/50'
             }`}
@@ -55,7 +59,7 @@ function PhotoShuffle() {
 const SKILL_GROUPS = [
   {
     label: 'Robotics & Autonomy',
-    dot: 'green' as const,
+    dot: 'accent' as const,
     skills: [
       'ROS2 Jazzy', 'ROS1', 'Gazebo Harmonic', 'TurtleBot3',
       'Autonomous Navigation', 'Motion Planning', 'Bayesian Filtering',
@@ -66,9 +70,18 @@ const SKILL_GROUPS = [
     label: 'Embedded & Firmware',
     dot: 'blue' as const,
     skills: [
-      'Embedded C/C++', 'STM32', 'NXP S32K144', 'SPI', 'I2C', 'CAN', 'Modbus',
+      'Embedded C/C++', 'STM32', 'NXP S32K144', 'ESP32', 'Arduino Opta', 'SPI', 'I2C', 'CAN', 'Modbus',
       'ADC', 'PWM', 'SVPWM', 'FOC', 'Virtual EEPROM', 'Flash HAL',
       'IMU / DMP', 'PID Control', 'Motor Control', 'Actuators / Servos',
+    ],
+  },
+  {
+    label: 'Industrial Automation & Test',
+    dot: 'teal' as const,
+    skills: [
+      'PLC I/O', 'Machine Monitoring', 'Hardware-in-the-Loop Testing',
+      'Solid-State Relay Isolation', 'Wiring Schematics', 'Industrial Ethernet',
+      'MQTT', 'Telegraf', 'InfluxDB', 'OTA Updates', 'Barcode Scanner Integration',
     ],
   },
   {
@@ -84,7 +97,7 @@ const SKILL_GROUPS = [
     label: 'Software & Algorithms',
     dot: 'yellow' as const,
     skills: [
-      'Python', 'C/C++', 'Object Oriented Programming', 'MATLAB / Simulink',
+      'Python', 'C/C++', 'C#', 'Object Oriented Programming', 'MATLAB / Simulink',
       'Linux / Ubuntu', 'Bash', 'Git / GitHub', 'TF-IDF',
     ],
   },
@@ -101,8 +114,7 @@ const SKILL_GROUPS = [
     label: 'Dev Tools & Platforms',
     dot: 'white' as const,
     skills: [
-      'Visual Studio', 'S32K Design Studio', 'Jira',
-      'Excel Modelling', 'Bluebeam / Visio',
+      'Visual Studio', 'S32K Design Studio', 'Jira', 'Excel Modelling',
     ],
   },
 ];
@@ -114,26 +126,30 @@ export default function About() {
     <section
       id="about"
       ref={ref}
-      className="reveal mx-auto max-w-6xl px-6 py-20"
+      aria-labelledby="about-heading"
+      className="reveal mx-auto max-w-6xl px-6 pb-20 pt-28"
     >
-      <h2 className="mb-10 font-display text-3xl font-semibold text-white">About Me</h2>
+      <p className="eyebrow">About</p>
+      <h1 id="about-heading" className="mb-10 mt-2 font-display text-3xl font-semibold text-text">About me</h1>
 
       {/* Top: bio + photo */}
       <div className="mb-16 grid gap-10 lg:grid-cols-[1fr_300px]">
         {/* Left: bio + personal */}
-        <div className="space-y-6 text-base leading-7 text-muted">
+        <div className="space-y-6 text-base leading-7 text-body">
           <p>
-            I&apos;m a third-year{' '}
+            I&apos;m an{' '}
             <a
               href="https://engsci.utoronto.ca/program/what-is-engsci/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-green underline-offset-4 hover:underline"
+              className="text-accent underline-offset-4 hover:underline"
             >
               Engineering Science
             </a>{' '}
             student at the University of Toronto, majoring in Robotics Engineering
-            with minors in Engineering Business and Artificial Intelligence.
+            with minors in Engineering Business and Artificial Intelligence. I&apos;m
+            spending this year on industry placements before my final year, with a
+            failure analysis internship at Tesla starting in January 2027.
           </p>
           <p>
             My interests span autonomous systems, hardware, embedded software and
@@ -153,10 +169,10 @@ export default function About() {
             list! Outside of engineering, I play guitar - you can check out some
             recordings on my{' '}
             <a
-              href="https://www.youtube.com/@sawrangpatesounds"
+              href={SITE.musicYoutube}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-green underline-offset-4 hover:underline"
+              className="text-accent underline-offset-4 hover:underline"
             >
               YouTube channel
             </a>
@@ -171,9 +187,9 @@ export default function About() {
       </div>
 
       {/* Skills */}
-      <h3 className="mb-8 font-mono text-base uppercase tracking-wider text-muted">
+      <h2 className="mb-8 font-mono text-base uppercase tracking-wider text-muted">
         Skills &amp; Technologies
-      </h3>
+      </h2>
       <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {SKILL_GROUPS.map((group) => (
           <SkillGroup

@@ -1,48 +1,42 @@
 'use client';
 
 import { useState } from 'react';
+import { BASE, SITE, asset } from '@/content/site';
+import { DownloadIcon } from '@/components/Icons';
 
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+const DOCS = {
+  resume: { label: 'Resume', file: SITE.resumePdf },
+  portfolio: { label: 'Portfolio', file: SITE.portfolioPdf },
+} as const;
+
+type DocKey = keyof typeof DOCS;
 
 export default function ResumePage() {
-  const [active, setActive] = useState<'resume' | 'portfolio'>('resume');
-
-  const src =
-    active === 'resume'
-      ? `${BASE}/Manan_Sawrangpate_Resume.pdf`
-      : `${BASE}/Manan_Sawrangpate_Portfolio.pdf`;
+  const [active, setActive] = useState<DocKey>('resume');
+  const src = asset(DOCS[active].file);
 
   return (
-    <div className="flex min-h-screen flex-col" style={{ background: 'var(--bg)' }}>
-      {/* Top bar */}
-      <header
-        className="flex items-center justify-between gap-4 px-6 py-3"
-        style={{ borderBottom: '1px solid var(--border)' }}
-      >
-        <a
-          href={`${BASE}/`}
-          className="font-display text-sm font-semibold transition-colors"
-          style={{ color: 'var(--text)' }}
-          onMouseEnter={e => (e.currentTarget.style.color = 'var(--green)')}
-          onMouseLeave={e => (e.currentTarget.style.color = 'var(--text)')}
-        >
-          ← Manan Sawrangpate
+    <div className="flex min-h-screen flex-col bg-bg">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6">
+        <a href={`${BASE}/`} className="font-display text-sm font-semibold text-text transition-colors hover:text-accent">
+          ← {SITE.name}
         </a>
 
-        {/* Tab switcher */}
-        <div className="flex gap-2">
-          {(['resume', 'portfolio'] as const).map((tab) => (
+        <div className="flex gap-2" role="tablist" aria-label="Document">
+          {(Object.keys(DOCS) as DocKey[]).map((key) => (
             <button
-              key={tab}
-              onClick={() => setActive(tab)}
-              className="rounded-badge px-4 py-1.5 text-sm font-medium capitalize transition-colors"
-              style={
-                active === tab
-                  ? { background: 'var(--green)', color: '#1e1e1e' }
-                  : { border: '1px solid var(--border)', color: 'var(--muted)' }
-              }
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={active === key}
+              onClick={() => setActive(key)}
+              className={`rounded-badge px-4 py-1.5 text-sm font-medium transition-colors ${
+                active === key
+                  ? 'bg-accent text-accent-ink'
+                  : 'border border-border text-muted hover:border-accent hover:text-accent'
+              }`}
             >
-              {tab === 'resume' ? 'Resume' : 'Portfolio'}
+              {DOCS[key].label}
             </button>
           ))}
         </div>
@@ -50,35 +44,31 @@ export default function ResumePage() {
         <a
           href={src}
           download
-          className="text-sm transition-colors"
-          style={{ color: 'var(--muted)' }}
-          onMouseEnter={e => (e.currentTarget.style.color = 'var(--green)')}
-          onMouseLeave={e => (e.currentTarget.style.color = 'var(--muted)')}
+          className="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-accent"
         >
-          Download ↓
+          <DownloadIcon /> Download
         </a>
       </header>
 
-      {/* Notice */}
-      <p className="py-2 text-center font-mono text-xs" style={{ color: 'var(--muted)' }}>
-        Large file — please wait ·{' '}
+      {/* Phones (especially iOS) render embedded PDFs poorly, so offer a direct link there. */}
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center md:hidden">
+        <p className="text-body">PDFs read best in your phone&apos;s viewer.</p>
         <a
           href={src}
-          download
-          style={{ color: 'var(--green)' }}
-          className="hover:underline"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-badge bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink"
         >
-          Download link
+          Open {DOCS[active].label.toLowerCase()} (PDF)
         </a>
-      </p>
+      </div>
 
-      {/* PDF embed */}
       <iframe
         key={src}
         src={src}
-        title={active === 'resume' ? 'Resume' : 'Portfolio'}
-        className="w-full flex-1"
-        style={{ minHeight: 'calc(100vh - 72px)', border: 'none' }}
+        title={DOCS[active].label}
+        className="hidden w-full flex-1 md:block"
+        style={{ minHeight: 'calc(100vh - 60px)', border: 'none' }}
       />
     </div>
   );
