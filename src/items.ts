@@ -21,7 +21,7 @@ export async function getItems() {
       path: `work/${entry.id}/`,
       name: entry.data.company,
       kind: 'Internship',
-      cover: entry.data.photos.at(0),
+      cover: entry.data.photos.find((photo) => !photo.credit),
     })),
   ];
 }

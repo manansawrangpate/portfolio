@@ -69,7 +69,7 @@ header nav { display: flex; gap: 24px; margin-left: auto; }
 .timeline li { position: relative; padding-left: 32px; }
 .timeline li + li { margin-top: 40px; }
 .timeline li::before { content: ''; position: absolute; left: 0; top: 7px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); }
-.photo { width: 100%; aspect-ratio: 16 / 9; border-radius: 6px; background: var(--tint); object-fit: cover; }
+.photo { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 6px; background: var(--tint); object-fit: cover; }
 .job { display: flex; align-items: flex-start; gap: 16px; margin-top: 16px; }
 .logo { flex: none; width: 56px; transition: transform 0.2s; }
 .logo:hover { transform: scale(1.08); }
@@ -123,6 +123,7 @@ figure { margin: 0; }
 figure img { border-radius: 6px; }
 .story figure img { width: 100%; max-height: 640px; object-fit: contain; object-position: 0 0; }
 figcaption { margin-top: 8px; }
+figcaption a { color: inherit; }
 .photos { display: grid; gap: 32px 24px; margin-top: 40px; }
 .photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--pale); }
 .detail h2 { margin-top: 56px; }

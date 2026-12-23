@@ -8,6 +8,14 @@ dates: May to October 2026
 location: Burnaby
 order: 3
 logo: ../../assets/logos/hedgehog.png
+photos:
+  - src: ../../assets/work/hedgehog-control-cabinet.jpg
+    alt: Open control cabinet full of wired electronics, mounted on yellow machinery.
+    caption: Control cabinet.
+    focus: 50% 45%
+    credit:
+      text: 'Photo: Hedgehog Technologies'
+      href: https://hedgehogtech.com/product-development/
 skills: [Board bring-up, Oscilloscope, Schematics, Python]
 ---
 

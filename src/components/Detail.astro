@@ -3,6 +3,7 @@
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import Caption from './Caption.astro';
 import More from './More.astro';
 import type { Item } from '../items';
 import { site } from '../site';
@@ -39,7 +40,7 @@ const [lead, ...rest] = entry.data.photos;
               loading="eager"
               fetchpriority="high"
             />
-            {lead.caption && <figcaption>{lead.caption}</figcaption>}
+            <Caption photo={lead} />
           </figure>
         )
       }
@@ -62,7 +63,7 @@ const [lead, ...rest] = entry.data.photos;
                 widths={[400, 640, 960].filter((w) => w <= photo.src.width)}
                 sizes="(min-width: 860px) 360px, calc(100vw - 40px)"
               />
-              {photo.caption && <figcaption>{photo.caption}</figcaption>}
+              <Caption photo={photo} />
             </figure>
           ))}
         </div>

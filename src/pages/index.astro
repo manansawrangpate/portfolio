@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import headshot from '../assets/headshot.jpg';
 import banner from '../assets/projects/balancing-cart/cart-side-view.jpg';
 import Base from '../layouts/Base.astro';
+import Caption from '../components/Caption.astro';
 import Tile from '../components/Tile.astro';
 import { getItems, getJobs } from '../items';
 import { site, url } from '../site';
@@ -52,14 +53,18 @@ const person = {
             return (
               <li id={id}>
                 {photo ? (
-                  <Image
-                    class="photo"
-                    src={photo.src}
-                    alt={photo.alt}
-                    widths={[400, 720, 1080].filter((w) => w <= photo.src.width)}
-                    sizes="(min-width: 1160px) 512px, (min-width: 640px) 44vw, calc(100vw - 72px)"
-                    style={photo.focus && `object-position: ${photo.focus}`}
-                  />
+                  <figure>
+                    <Image
+                      class="photo"
+                      src={photo.src}
+                      alt={photo.alt}
+                      widths={[400, 640, 960].filter((w) => w <= photo.src.width)}
+                      quality={60}
+                      sizes="(min-width: 1160px) 512px, (min-width: 640px) 44vw, calc(100vw - 72px)"
+                      style={photo.focus && `object-position: ${photo.focus}`}
+                    />
+                    <Caption photo={photo} />
+                  </figure>
                 ) : (
                   import.meta.env.DEV && <p class="missing">Your photo goes here</p>
                 )}
@@ -89,7 +94,7 @@ const person = {
 
   <section id="projects">
     <div class="banner">
-      <Image src={banner} alt="Close-up of the balancing cart's wiring" widths={[640, 1080, 1600]} sizes="100vw" />
+      <Image src={banner} alt="Close-up of the balancing cart's wiring" widths={[640, 1080, 1600]} quality={55} sizes="100vw" />
       <h2>Projects</h2>
     </div>
     <div class="wide tiles">{items.map((item) => <Tile item={item} />)}</div>

@@ -5,8 +5,18 @@ import type { SchemaContext } from 'astro:content';
 
 // The first photo is the cover, used on the home page. `focus` is a CSS
 // object-position that decides which part survives when the cover is cropped.
+// `credit` marks a photo someone else took: it is named under the photo, and the
+// photo never becomes a tile in the projects grid.
 const photos = ({ image }: SchemaContext) =>
-  z.array(z.object({ src: image(), alt: z.string().min(1), caption: z.string().optional(), focus: z.string().optional() }));
+  z.array(
+    z.object({
+      src: image(),
+      alt: z.string().min(1),
+      caption: z.string().optional(),
+      focus: z.string().optional(),
+      credit: z.object({ text: z.string(), href: z.url() }).optional(),
+    }),
+  );
 
 const projects = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/projects' }),

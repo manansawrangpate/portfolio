@@ -1,0 +1,16 @@
+---
+// The line under a photo: what it shows, and who took it if it wasn't me.
+interface Props {
+  photo: { caption?: string; credit?: { text: string; href: string } };
+}
+
+const { caption, credit } = Astro.props.photo;
+---
+
+{
+  (caption || credit) && (
+    <figcaption>
+      {caption} {credit && <a href={credit.href}>{credit.text}</a>}
+    </figcaption>
+  )
+}
