@@ -1,0 +1,13 @@
+---
+import Detail from '../../components/Detail.astro';
+import { getItems } from '../../items';
+
+export async function getStaticPaths() {
+  const items = await getItems();
+  return items
+    .filter(({ entry }) => entry.collection === 'work')
+    .map((item) => ({ params: { slug: item.entry.id }, props: { item } }));
+}
+---
+
+<Detail item={Astro.props.item} />

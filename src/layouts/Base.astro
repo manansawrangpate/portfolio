@@ -1,0 +1,67 @@
+---
+import '../styles/global.css';
+import { site, url } from '../site';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Root-relative share image, already prefixed with the base. */
+  image?: string;
+  /** Structured data for the page. */
+  jsonLd?: Record<string, unknown>;
+  noindex?: boolean;
+}
+
+const { title, description, image, jsonLd, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const shareImage = image && new URL(image, Astro.site);
+
+const isHome = Astro.url.pathname.replace(/\/$/, '') === url().replace(/\/$/, '');
+const isAbout = Astro.url.pathname.startsWith(url('about/'));
+---
+
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <link rel="sitemap" href={url('sitemap-index.xml')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {shareImage && <meta property="og:image" content={shareImage} />}
+    <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wide bar">
+      {!isHome && <a class="site-name" href={url()}>{site.name}</a>}
+      <nav aria-label="Main">
+        <a href={url('about/')} aria-current={isAbout ? 'page' : undefined}>About</a>
+        <a href={url(site.resume)}>Resume</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer id="contact">
+      <div class="wide">
+        <h2>Contact</h2>
+        <p><a class="email" href={`mailto:${site.email}`}>{site.email}</a></p>
+        <p class="links">
+          <a href={site.linkedin}>LinkedIn</a>
+          <a href={site.github}>GitHub</a>
+          <a href={url(site.resume)}>Resume</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

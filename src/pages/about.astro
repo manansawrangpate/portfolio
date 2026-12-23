@@ -1,0 +1,21 @@
+---
+import { Image } from 'astro:assets';
+import headshot from '../assets/headshot.jpg';
+import Base from '../layouts/Base.astro';
+import More from '../components/More.astro';
+import { site } from '../site';
+---
+
+<Base title={`About | ${site.name}`} description={`About ${site.name}, a Robotics Engineering student at the University of Toronto.`}>
+  <section class="tint"><div class="wide intro">
+    <Image src={headshot} alt={site.name} width={300} height={300} densities={[1, 2]} loading="eager" />
+    <div>
+      <h1>About me</h1>
+      <p>I grew up in Edmonton and study Robotics Engineering at the University of Toronto. I graduate in April 2028.</p>
+      <p>I test electronics, find out why they fail, and prove the fix. From January 2027 I'm a Failure Analysis Engineering Intern at Tesla.</p>
+      <p>Away from the bench I bike in the Rockies and <a href="https://www.youtube.com/@sawrangpatesounds">record guitar</a>.</p>
+      <p>I'm looking for full-time roles from May 2028 in hardware validation, failure analysis and board design.</p>
+    </div>
+  </div></section>
+  <More />
+</Base>

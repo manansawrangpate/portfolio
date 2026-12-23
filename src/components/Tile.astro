@@ -1,0 +1,32 @@
+---
+// A photo that opens a project or internship page.
+import { Image } from 'astro:assets';
+import type { Item } from '../items';
+import { url } from '../site';
+
+interface Props {
+  item: Item;
+}
+
+const { name, kind, path, cover } = Astro.props.item;
+---
+
+{
+  cover && (
+    <a class="tile" href={url(path)} aria-label={`${name}, ${kind}`}>
+      <span class="frame">
+        <Image
+          src={cover.src}
+          alt={cover.alt}
+          widths={[400, 640, 960].filter((w) => w <= cover.src.width)}
+          sizes="(min-width: 640px) 550px, calc(100vw - 40px)"
+          style={cover.focus && `object-position: ${cover.focus}`}
+        />
+      </span>
+      <span class="label">
+        <span class="name">{name}</span>
+        <span class="kind">{kind}</span>
+      </span>
+    </a>
+  )
+}

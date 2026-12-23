@@ -1,0 +1,44 @@
+---
+// Foot of every page except home: past internships, then projects. Leaves out the page you're on.
+import { Image } from 'astro:assets';
+import Tile from './Tile.astro';
+import { getItems, getJobs } from '../items';
+import { url } from '../site';
+
+interface Props {
+  /** Path of the current project or internship page. */
+  current?: string;
+}
+
+const { current } = Astro.props;
+const jobs = (await getJobs()).filter(({ id, data }) => data.page && `work/${id}/` !== current);
+const items = await getItems();
+const at = items.findIndex(({ path }) => path === current);
+// The next three projects, wrapping around at the end.
+const projects = [...items.slice(at + 1), ...items.slice(0, Math.max(at, 0))]
+  .filter(({ entry }) => entry.collection === 'projects')
+  .slice(0, 3);
+---
+
+<section class="wide more">
+  <h2>Previous experience</h2>
+  <ul class="past">
+    {
+      jobs.map(({ id, data }) => (
+        <li>
+          <a href={url(`work/${id}/`)}>
+            <Image class="mark" src={data.logo} alt={`${data.company} logo`} width={64} height={64} densities={[1, 2]} />
+            <span>
+              <strong>{data.company}</strong>
+              <span>{data.title}</span>
+              <span>{data.dates}</span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <h2>{current ? 'Other projects' : 'Projects'}</h2>
+  <div class="tiles three">{projects.map((item) => <Tile item={item} />)}</div>
+  <p><a href={url('#projects')}>See all projects</a></p>
+</section>

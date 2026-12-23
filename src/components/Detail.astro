@@ -1,0 +1,75 @@
+---
+// The page behind a tile: what it was, what I did, photos, skills, then other work.
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import More from './More.astro';
+import type { Item } from '../items';
+import { site } from '../site';
+
+interface Props {
+  item: Item;
+}
+
+const { item } = Astro.props;
+const { entry } = item;
+const { Content } = await render(entry);
+const isJob = entry.collection === 'work';
+const heading = isJob ? `${entry.data.company}: ${entry.data.title}` : entry.data.title;
+const facts = isJob
+  ? [entry.data.dates, entry.data.location, entry.data.team && `${entry.data.team} team`]
+  : [entry.data.dates, entry.data.team];
+const links = isJob ? [] : entry.data.links;
+const [lead, ...rest] = entry.data.photos;
+---
+
+<Base title={`${heading} | ${site.name}`} description={entry.data.summary ?? heading}>
+  <article class="wide detail">
+    <h1>{heading}</h1>
+    <p class="facts">{facts.filter(Boolean).join('. ')}</p>
+    <div class:list={['story', { solo: !lead }]}>
+      {
+        lead && (
+          <figure>
+            <Image
+              src={lead.src}
+              alt={lead.alt}
+              widths={[480, 720, 1080].filter((w) => w <= lead.src.width)}
+              sizes="(min-width: 640px) 600px, calc(100vw - 40px)"
+              loading="eager"
+              fetchpriority="high"
+            />
+            {lead.caption && <figcaption>{lead.caption}</figcaption>}
+          </figure>
+        )
+      }
+      {!lead && import.meta.env.DEV && <p class="missing">Your photo goes here</p>}
+      <div class="text">
+        {!isJob && <p>{entry.data.summary}</p>}
+        <Content />
+        {links.map((link) => <p><a href={link.href}>{link.label}</a></p>)}
+        {isJob && <p class="note">I only share details and photos that aren't confidential.</p>}
+      </div>
+    </div>
+    {
+      rest.length > 0 && (
+        <div class="photos">
+          {rest.map((photo) => (
+            <figure>
+              <Image
+                src={photo.src}
+                alt={photo.alt}
+                widths={[400, 640, 960].filter((w) => w <= photo.src.width)}
+                sizes="(min-width: 860px) 360px, calc(100vw - 40px)"
+              />
+              {photo.caption && <figcaption>{photo.caption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      )
+    }
+    <h2>Top skills used</h2>
+    <ul class="skills">{entry.data.skills.map((skill) => <li>{skill}</li>)}</ul>
+  </article>
+  <More current={item.path} />
+</Base>
